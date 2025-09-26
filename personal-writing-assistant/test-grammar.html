@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grammar Checker Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .test-section {
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .error-list {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 4px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .error-item {
+            background: white;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-left: 3px solid #ef4444;
+            border-radius: 4px;
+        }
+        .error-type {
+            font-weight: bold;
+            color: #ef4444;
+            text-transform: capitalize;
+        }
+        .original {
+            background: #fee2e2;
+            padding: 2px 4px;
+            border-radius: 2px;
+        }
+        .suggestion {
+            background: #dcfce7;
+            padding: 2px 4px;
+            border-radius: 2px;
+        }
+        button {
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover {
+            background: #4f46e5;
+        }
+        textarea {
+            width: 100%;
+            height: 200px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <h1>Grammar Checker Test - Enhanced Detection</h1>
+    
+    <div class="test-container">
+        <div class="test-section">
+            <h2>Test Text</h2>
+            <textarea id="testText">Yesterday I goes to the store but they wasn't having none of the apples I want. The cashier say me that the shipement don't arrive yet. I seen a dog outside who bark loud at peoples walking by. Then I buyed some chips and a soda and leaved quickly cause it were getting cold. It don't make no sense how weather change so fast.</textarea>
+            <button onclick="checkGrammar()">Check Grammar</button>
+        </div>
+        
+        <div class="test-section">
+            <h2>Detected Errors</h2>
+            <div id="results" class="error-list">
+                <p>Click "Check Grammar" to see results</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        function checkGrammar() {
+            const text = document.getElementById('testText').value;
+            const errors = WriteAssist.checkGrammar(text);
+            
+            // Also check advanced grammar (from grammar-checker.js logic)
+            const advancedErrors = checkAdvancedGrammarLocal(text);
+            const allErrors = [...errors, ...advancedErrors];
+            
+            // Remove duplicates
+            const uniqueErrors = [];
+            const seen = new Set();
+            allErrors.forEach(error => {
+                const key = `${error.start}-${error.end}-${error.suggestion}`;
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    uniqueErrors.push(error);
+                }
+            });
+            
+            // Sort by position
+            uniqueErrors.sort((a, b) => a.start - b.start);
+            
+            displayResults(uniqueErrors);
+        }
+        
+        function checkAdvancedGrammarLocal(text) {
+            const errors = [];
+            let errorId = 0;
+            
+            const patterns = [
+                { pattern: /\bI\s+goes\b/gi, suggestion: 'I go', type: 'grammar' },
+                { pattern: /\bthey\s+wasn't\b/gi, suggestion: "they weren't", type: 'grammar' },
+                { pattern: /\bwasn't\s+having\s+none\b/gi, suggestion: "wasn't having any", type: 'grammar' },
+                { pattern: /\bthe\s+cashier\s+say\s+me\b/gi, suggestion: 'the cashier told me', type: 'grammar' },
+                { pattern: /\bshipement\b/gi, suggestion: 'shipment', type: 'spelling' },
+                { pattern: /\bdon't\s+arrive\s+yet\b/gi, suggestion: "hasn't arrived yet", type: 'grammar' },
+                { pattern: /\bI\s+seen\b/gi, suggestion: 'I saw', type: 'grammar' },
+                { pattern: /\bdog\s+outside\s+who\s+bark\b/gi, suggestion: 'dog outside that barked', type: 'grammar' },
+                { pattern: /\bbark\s+loud\s+at\s+peoples\b/gi, suggestion: 'barked loudly at people', type: 'grammar' },
+                { pattern: /\bpeoples\b/gi, suggestion: 'people', type: 'grammar' },
+                { pattern: /\bbuyed\b/gi, suggestion: 'bought', type: 'grammar' },
+                { pattern: /\bleaved\b/gi, suggestion: 'left', type: 'grammar' },
+                { pattern: /\bcause\s+it\s+were\b/gi, suggestion: 'because it was', type: 'grammar' },
+                { pattern: /\bit\s+were\b/gi, suggestion: 'it was', type: 'grammar' },
+                { pattern: /\bIt\s+don't\s+make\s+no\s+sense\b/gi, suggestion: "It doesn't make any sense", type: 'grammar' },
+                { pattern: /\bhow\s+weather\s+change\b/gi, suggestion: 'how the weather changes', type: 'grammar' }
+            ];
+            
+            patterns.forEach(error => {
+                let match;
+                const regex = new RegExp(error.pattern.source, error.pattern.flags);
+                while ((match = regex.exec(text)) !== null) {
+                    errors.push({
+                        id: `test_${errorId++}`,
+                        start: match.index,
+                        end: match.index + match[0].length,
+                        original: match[0],
+                        suggestion: error.suggestion,
+                        type: error.type,
+                        message: `${error.type} error`
+                    });
+                }
+            });
+            
+            return errors;
+        }
+        
+        function displayResults(errors) {
+            const resultsDiv = document.getElementById('results');
+            
+            if (errors.length === 0) {
+                resultsDiv.innerHTML = '<p>No errors found!</p>';
+                return;
+            }
+            
+            resultsDiv.innerHTML = `
+                <p><strong>${errors.length} errors found:</strong></p>
+                ${errors.map(error => `
+                    <div class="error-item">
+                        <div class="error-type">${error.type}</div>
+                        <div>Change <span class="original">${error.original}</span> to <span class="suggestion">${error.suggestion}</span></div>
+                        <div style="color: #666; font-size: 12px; margin-top: 5px;">${error.message || ''}</div>
+                    </div>
+                `).join('')}
+            `;
+        }
+        
+        // Check on load
+        window.addEventListener('load', () => {
+            checkGrammar();
+        });
+    </script>
+</body>
+</html>

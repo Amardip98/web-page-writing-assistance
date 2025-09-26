@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editor - WriteAssist</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f9fafb;
+        }
+        .editor-container {
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 3fr 1fr;
+            gap: 30px;
+        }
+        .editor-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .sidebar-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .doc-title {
+            width: 100%;
+            padding: 12px;
+            font-size: 24px;
+            font-weight: 600;
+            border: none;
+            border-bottom: 2px solid #e5e7eb;
+            margin-bottom: 20px;
+            outline: none;
+        }
+        .text-editor {
+            width: 100%;
+            min-height: 500px;
+            padding: 20px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+            line-height: 1.8;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            resize: vertical;
+        }
+        .text-editor:focus {
+            border-color: #6366f1;
+        }
+        .doc-stats {
+            display: flex;
+            gap: 30px;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f3f4f6;
+            border-radius: 8px;
+        }
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .stat-label {
+            color: #6b7280;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+        .fix-all-button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+        .fix-all-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(102, 126, 234, 0.4);
+        }
+        .error-count {
+            background: white;
+            color: #6366f1;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        .suggestions-section {
+            margin-top: 20px;
+        }
+        .suggestion-item {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 3px solid #6366f1;
+        }
+        .suggestion-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .suggestion-icon {
+            font-size: 18px;
+        }
+        .suggestion-type {
+            font-weight: 600;
+            color: #6366f1;
+            font-size: 14px;
+        }
+        .suggestion-text {
+            color: #4b5563;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .no-errors {
+            text-align: center;
+            padding: 40px;
+            color: #10b981;
+        }
+        .no-errors i {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="editor-container">
+        <div class="editor-panel">
+            <input type="text" class="doc-title" id="docTitle" placeholder="Untitled Document" value="Untitled Document">
+            
+            <div id="textEditor" contenteditable="true" class="text-editor">Hi, i am samir. HOw are we? Yesterday i goes to the store but they wasn't having none of the apples i wanted. The cashier tell me that the shipment don't arrive yet. i saw a dog outside who bark loud at peoples walking by. Then i buyed some chips and a soda and left quickly cause it were getting cold. It don't make no sense how weather change so fast.</div>
+            
+            <div class="doc-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Words</span>
+                    <span class="stat-value" id="wordCount">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Characters</span>
+                    <span class="stat-value" id="charCount">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Paragraphs</span>
+                    <span class="stat-value" id="paragraphCount">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Reading Time</span>
+                    <span class="stat-value" id="readingTime">0 min</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="sidebar-panel">
+            <h2 style="margin-top: 0; margin-bottom: 20px;">AI Suggestions</h2>
+            
+            <div id="grammarFixSection" style="display: none;">
+                <button class="fix-all-button" onclick="fixAllGrammar()">
+                    <i class="fas fa-magic"></i>
+                    Fix All Grammar & Spelling
+                    <span class="error-count" id="errorCount">0 errors</span>
+                </button>
+            </div>
+            
+            <div id="suggestions" class="suggestions-section">
+                <div class="suggestion-item">
+                    <div class="suggestion-header">
+                        <span class="suggestion-icon">✍️</span>
+                        <span class="suggestion-type">Getting Started</span>
+                    </div>
+                    <div class="suggestion-text">Your text is being analyzed...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/complete-grammar-fix.js"></script>
+    
+    <script>
+        // Global variables
+        const textEditor = document.getElementById('textEditor');
+        const docTitle = document.getElementById('docTitle');
+        const wordCountEl = document.getElementById('wordCount');
+        const charCountEl = document.getElementById('charCount');
+        const paragraphCountEl = document.getElementById('paragraphCount');
+        const readingTimeEl = document.getElementById('readingTime');
+        const suggestionsEl = document.getElementById('suggestions');
+        const grammarFixSection = document.getElementById('grammarFixSection');
+        const errorCountEl = document.getElementById('errorCount');
+        
+        let currentErrors = [];
+        
+        // Update statistics
+        function updateStats() {
+            const content = textEditor.textContent || textEditor.innerText || '';
+            
+            // Count words
+            const words = content.trim().split(/\s+/).filter(w => w.length > 0);
+            wordCountEl.textContent = words.length;
+            
+            // Count characters
+            charCountEl.textContent = content.length;
+            
+            // Count paragraphs
+            const paragraphs = content.split(/\n\n+/).filter(p => p.trim().length > 0);
+            paragraphCountEl.textContent = paragraphs.length || 1;
+            
+            // Estimate reading time (200 words per minute)
+            const readingTime = Math.ceil(words.length / 200);
+            readingTimeEl.textContent = readingTime + ' min';
+            
+            // Check for grammar errors
+            checkGrammar();
+        }
+        
+        // Check grammar and update suggestions
+        function checkGrammar() {
+            const content = textEditor.textContent || textEditor.innerText || '';
+            
+            if (!content || content.length < 10) {
+                grammarFixSection.style.display = 'none';
+                suggestionsEl.innerHTML = `
+                    <div class="suggestion-item">
+                        <div class="suggestion-header">
+                            <span class="suggestion-icon">✍️</span>
+                            <span class="suggestion-type">Getting Started</span>
+                        </div>
+                        <div class="suggestion-text">Start typing to receive AI-powered suggestions!</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Check for errors using CompleteGrammarFix
+            currentErrors = CompleteGrammarFix.checkAllErrors(content);
+            console.log('Found', currentErrors.length, 'errors:', currentErrors);
+            
+            if (currentErrors.length > 0) {
+                // Show fix button
+                grammarFixSection.style.display = 'block';
+                errorCountEl.textContent = currentErrors.length + ' errors';
+                
+                // Count error types
+                const errorTypes = {};
+                currentErrors.forEach(error => {
+                    errorTypes[error.type] = (errorTypes[error.type] || 0) + 1;
+                });
+                
+                // Display error summary
+                suggestionsEl.innerHTML = `
+                    <div class="suggestion-item">
+                        <div class="suggestion-header">
+                            <span class="suggestion-icon">⚠️</span>
+                            <span class="suggestion-type">Grammar Issues Found</span>
+                        </div>
+                        <div class="suggestion-text">
+                            ${Object.entries(errorTypes).map(([type, count]) => 
+                                `${count} ${type} error${count > 1 ? 's' : ''}`
+                            ).join(', ')}
+                        </div>
+                    </div>
+                `;
+                
+                // Add other suggestions
+                addOtherSuggestions(content);
+            } else {
+                // No errors found
+                grammarFixSection.style.display = 'none';
+                suggestionsEl.innerHTML = `
+                    <div class="no-errors">
+                        <i class="fas fa-check-circle"></i>
+                        <h3>Perfect!</h3>
+                        <p>No grammar or spelling errors found.</p>
+                    </div>
+                `;
+            }
+        }
+        
+        // Fix all grammar errors
+        function fixAllGrammar() {
+            const content = textEditor.textContent || textEditor.innerText || '';
+            const fixedContent = CompleteGrammarFix.fixAllErrors(content);
+            
+            textEditor.textContent = fixedContent;
+            
+            // Show success message
+            if (window.WriteAssist && window.WriteAssist.showNotification) {
+                WriteAssist.showNotification(`Fixed ${currentErrors.length} grammar and spelling errors!`, 'success');
+            }
+            
+            // Update stats and recheck
+            updateStats();
+        }
+        
+        // Add other writing suggestions
+        function addOtherSuggestions(content) {
+            const sentences = content.split(/[.!?]+/).filter(s => s.trim().length > 0);
+            const words = content.trim().split(/\s+/);
+            
+            // Check sentence length
+            if (sentences.length > 0) {
+                const avgWordsPerSentence = words.length / sentences.length;
+                if (avgWordsPerSentence > 25) {
+                    suggestionsEl.innerHTML += `
+                        <div class="suggestion-item">
+                            <div class="suggestion-header">
+                                <span class="suggestion-icon">📏</span>
+                                <span class="suggestion-type">Readability</span>
+                            </div>
+                            <div class="suggestion-text">
+                                Average sentence length is ${Math.round(avgWordsPerSentence)} words. 
+                                Consider breaking up long sentences for better readability.
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            
+            // Check for transition words
+            const transitionWords = ['however', 'therefore', 'moreover', 'furthermore', 'additionally'];
+            const hasTransitions = transitionWords.some(word => 
+                content.toLowerCase().includes(word)
+            );
+            
+            if (sentences.length > 5 && !hasTransitions) {
+                suggestionsEl.innerHTML += `
+                    <div class="suggestion-item">
+                        <div class="suggestion-header">
+                            <span class="suggestion-icon">🔗</span>
+                            <span class="suggestion-type">Coherence</span>
+                        </div>
+                        <div class="suggestion-text">
+                            Consider adding transition words to improve flow between ideas.
+                        </div>
+                    </div>
+                `;
+            }
+        }
+        
+        // Event listeners
+        textEditor.addEventListener('input', updateStats);
+        docTitle.addEventListener('input', updateStats);
+        
+        // Initial check
+        window.addEventListener('load', function() {
+            updateStats();
+        });
+    </script>
+</body>
+</html>

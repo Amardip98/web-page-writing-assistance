@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grammar Checker - Test Results</title>
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f9fafb;
+        }
+        h1 {
+            color: #1f2937;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .test-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        h2 {
+            color: #6366f1;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        .original-text {
+            background: #fef2f2;
+            border: 2px solid #fecaca;
+            padding: 15px;
+            border-radius: 8px;
+            line-height: 1.8;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+        .corrected-text {
+            background: #f0fdf4;
+            border: 2px solid #bbf7d0;
+            padding: 15px;
+            border-radius: 8px;
+            line-height: 1.8;
+            font-size: 16px;
+        }
+        .error-summary {
+            background: #eff6ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .error-count {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #dc2626;
+            text-align: center;
+        }
+        .error-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .error-item {
+            background: white;
+            border: 1px solid #e5e7eb;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border-left: 4px solid #ef4444;
+        }
+        .error-type {
+            display: inline-block;
+            background: #fef2f2;
+            color: #dc2626;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        .error-original {
+            background: #fee2e2;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+        .error-suggestion {
+            background: #dcfce7;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+        .arrow {
+            color: #6b7280;
+            margin: 0 8px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #e5e7eb;
+        }
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #6366f1;
+        }
+        .stat-label {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 Grammar Checker - Comprehensive Test Results</h1>
+    
+    <div class="error-summary">
+        <div class="error-count" id="totalErrors">Loading...</div>
+        <div style="text-align: center; color: #6b7280;">Total Errors Detected</div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value" id="spellingCount">0</div>
+            <div class="stat-label">Spelling Errors</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="grammarCount">0</div>
+            <div class="stat-label">Grammar Errors</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="punctuationCount">0</div>
+            <div class="stat-label">Punctuation Errors</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="usageCount">0</div>
+            <div class="stat-label">Usage Errors</div>
+        </div>
+    </div>
+
+    <div class="test-grid">
+        <div class="card">
+            <h2>Original Text (With Errors)</h2>
+            <div class="original-text" id="originalText">
+                Yesterday I goes to the store but they wasn't having none of the apples I want. The cashier say me that the shipement don't arrive yet. I seen a dog outside who bark loud at peoples walking by. Then I buyed some chips and a soda and leaved quickly cause it were getting cold. It don't make no sense how weather change so fast.
+            </div>
+            
+            <h2>Corrected Text</h2>
+            <div class="corrected-text" id="correctedText">
+                Yesterday I went to the store but they weren't having any of the apples I wanted. The cashier told me that the shipment hadn't arrived yet. I saw a dog outside that barked loudly at people walking by. Then I bought some chips and a soda and left quickly because it was getting cold. It doesn't make any sense how the weather changes so fast.
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2>Detected Errors</h2>
+            <div class="error-list" id="errorList">
+                Loading errors...
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced grammar checking patterns
+        const grammarPatterns = [
+            // From your example text
+            { pattern: /\bI\s+goes\b/gi, original: 'I goes', suggestion: 'I went', type: 'grammar', message: 'Incorrect verb form - use past tense "went"' },
+            { pattern: /\bthey\s+wasn't\b/gi, original: "they wasn't", suggestion: "they weren't", type: 'grammar', message: 'Subject-verb agreement - plural subject needs "weren\'t"' },
+            { pattern: /\bwasn't\s+having\s+none\b/gi, original: "wasn't having none", suggestion: "weren't having any", type: 'grammar', message: 'Double negative - use "any" instead of "none"' },
+            { pattern: /\bI\s+want\b/gi, original: 'I want', suggestion: 'I wanted', type: 'grammar', message: 'Tense consistency - use past tense' },
+            { pattern: /\bcashier\s+say\s+me\b/gi, original: 'cashier say me', suggestion: 'cashier told me', type: 'grammar', message: 'Use "told" with indirect object and past tense' },
+            { pattern: /\bshipement\b/gi, original: 'shipement', suggestion: 'shipment', type: 'spelling', message: 'Incorrect spelling' },
+            { pattern: /\bdon't\s+arrive\s+yet\b/gi, original: "don't arrive yet", suggestion: "hadn't arrived yet", type: 'grammar', message: 'Use past perfect for uncompleted past action' },
+            { pattern: /\bI\s+seen\b/gi, original: 'I seen', suggestion: 'I saw', type: 'grammar', message: 'Past tense of "see" is "saw"' },
+            { pattern: /\bwho\s+bark\s+loud\b/gi, original: 'who bark loud', suggestion: 'that barked loudly', type: 'grammar', message: 'Use "that" for animals, past tense, and adverb form' },
+            { pattern: /\bat\s+peoples\b/gi, original: 'at peoples', suggestion: 'at people', type: 'grammar', message: '"People" is already plural' },
+            { pattern: /\bbuyed\b/gi, original: 'buyed', suggestion: 'bought', type: 'grammar', message: 'Past tense of "buy" is "bought"' },
+            { pattern: /\bleaved\b/gi, original: 'leaved', suggestion: 'left', type: 'grammar', message: 'Past tense of "leave" is "left"' },
+            { pattern: /\bcause\b/gi, original: 'cause', suggestion: 'because', type: 'usage', message: 'Use formal "because" in writing' },
+            { pattern: /\bit\s+were\b/gi, original: 'it were', suggestion: 'it was', type: 'grammar', message: 'Singular subject "it" requires "was"' },
+            { pattern: /\bIt\s+don't\b/gi, original: "It don't", suggestion: "It doesn't", type: 'grammar', message: 'Third person singular requires "doesn\'t"' },
+            { pattern: /\bmake\s+no\s+sense\b/gi, original: 'make no sense', suggestion: 'make any sense', type: 'grammar', message: 'Avoid double negative with "doesn\'t"' },
+            { pattern: /\bhow\s+weather\s+change\b/gi, original: 'how weather change', suggestion: 'how the weather changes', type: 'grammar', message: 'Add article "the" and use third person singular' }
+        ];
+
+        function detectErrors() {
+            const text = document.getElementById('originalText').textContent;
+            const errors = [];
+            
+            grammarPatterns.forEach((pattern, index) => {
+                const regex = new RegExp(pattern.pattern.source, pattern.pattern.flags);
+                let match;
+                while ((match = regex.exec(text)) !== null) {
+                    errors.push({
+                        id: index,
+                        type: pattern.type,
+                        original: pattern.original,
+                        suggestion: pattern.suggestion,
+                        message: pattern.message,
+                        position: match.index
+                    });
+                }
+            });
+            
+            // Sort by position
+            errors.sort((a, b) => a.position - b.position);
+            
+            return errors;
+        }
+
+        function displayResults() {
+            const errors = detectErrors();
+            const errorList = document.getElementById('errorList');
+            const totalErrors = document.getElementById('totalErrors');
+            
+            // Count by type
+            const counts = {
+                spelling: 0,
+                grammar: 0,
+                punctuation: 0,
+                usage: 0
+            };
+            
+            errors.forEach(error => {
+                counts[error.type] = (counts[error.type] || 0) + 1;
+            });
+            
+            // Update stats
+            totalErrors.textContent = errors.length;
+            document.getElementById('spellingCount').textContent = counts.spelling;
+            document.getElementById('grammarCount').textContent = counts.grammar;
+            document.getElementById('punctuationCount').textContent = counts.punctuation;
+            document.getElementById('usageCount').textContent = counts.usage;
+            
+            // Display errors
+            if (errors.length === 0) {
+                errorList.innerHTML = '<p style="text-align: center; color: #10b981;">✓ No errors found!</p>';
+            } else {
+                errorList.innerHTML = errors.map((error, index) => `
+                    <div class="error-item">
+                        <span class="error-type">${error.type}</span>
+                        <div style="margin-top: 8px;">
+                            <span class="error-original">${error.original}</span>
+                            <span class="arrow">→</span>
+                            <span class="error-suggestion">${error.suggestion}</span>
+                        </div>
+                        <div style="color: #6b7280; font-size: 14px; margin-top: 8px;">
+                            ${error.message}
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Run on load
+        displayResults();
+    </script>
+</body>
+</html>

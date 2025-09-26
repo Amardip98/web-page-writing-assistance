@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Grammar Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        textarea {
+            width: 100%;
+            height: 300px;
+            padding: 10px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+        }
+        button {
+            padding: 12px 24px;
+            background: #6366f1;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #4f46e5;
+        }
+        #results {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .error-item {
+            background: white;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-left: 3px solid #ef4444;
+            border-radius: 4px;
+        }
+        .error-type {
+            font-weight: bold;
+            color: #ef4444;
+            text-transform: uppercase;
+            font-size: 12px;
+        }
+        .original {
+            background: #fee2e2;
+            padding: 2px 4px;
+            border-radius: 2px;
+        }
+        .suggestion {
+            background: #dcfce7;
+            padding: 2px 4px;
+            border-radius: 2px;
+        }
+        #stats {
+            background: #eff6ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Universal Grammar Detection Test</h1>
+    
+    <div class="container">
+        <div>
+            <h2>Input Text</h2>
+            <textarea id="inputText">Hi, i am samir. HOw are we? Yesterday i goes to the store but they wasn't having none of the apples i wanted. The cashier tell me that the shipment don't arrive yet. i saw a dog outside who bark loud at peoples walking by. Then i buyed some chips and a soda and left quickly cause it were getting cold. It don't make no sense how weather change so fast.</textarea>
+            
+            <div>
+                <button onclick="checkGrammar()">Check Grammar</button>
+                <button onclick="fixAll()">Fix All Errors</button>
+                <button onclick="clearText()">Clear</button>
+            </div>
+            
+            <div id="stats"></div>
+        </div>
+        
+        <div>
+            <h2>Detected Errors</h2>
+            <div id="results">Click "Check Grammar" to detect errors</div>
+        </div>
+    </div>
+
+    <script src="js/universal-grammar.js"></script>
+    <script>
+        let currentErrors = [];
+        
+        function checkGrammar() {
+            const text = document.getElementById('inputText').value;
+            currentErrors = UniversalGrammar.checkText(text);
+            
+            // Display stats
+            const stats = {};
+            currentErrors.forEach(e => {
+                stats[e.type] = (stats[e.type] || 0) + 1;
+            });
+            
+            document.getElementById('stats').innerHTML = `
+                <h3>Found ${currentErrors.length} errors:</h3>
+                ${Object.entries(stats).map(([type, count]) => 
+                    `<div>${type}: ${count}</div>`
+                ).join('')}
+            `;
+            
+            // Display errors
+            if (currentErrors.length === 0) {
+                document.getElementById('results').innerHTML = '<p>No errors found!</p>';
+            } else {
+                document.getElementById('results').innerHTML = currentErrors.map((error, i) => `
+                    <div class="error-item">
+                        <div class="error-type">${error.type}</div>
+                        <div>Position: ${error.start}-${error.end}</div>
+                        <div>
+                            <span class="original">${error.original}</span> → 
+                            <span class="suggestion">${error.suggestion}</span>
+                        </div>
+                        <div style="color: #666; font-size: 14px; margin-top: 5px;">
+                            ${error.message}
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+        
+        function fixAll() {
+            if (currentErrors.length === 0) {
+                alert('Please check grammar first!');
+                return;
+            }
+            
+            const text = document.getElementById('inputText').value;
+            const fixed = UniversalGrammar.applyAllFixes(text, currentErrors);
+            document.getElementById('inputText').value = fixed;
+            
+            // Clear errors and recheck
+            setTimeout(() => {
+                checkGrammar();
+            }, 100);
+        }
+        
+        function clearText() {
+            document.getElementById('inputText').value = '';
+            document.getElementById('results').innerHTML = 'Enter text and click "Check Grammar"';
+            document.getElementById('stats').innerHTML = '';
+            currentErrors = [];
+        }
+        
+        // Check on load
+        window.addEventListener('load', () => {
+            checkGrammar();
+        });
+    </script>
+</body>
+</html>

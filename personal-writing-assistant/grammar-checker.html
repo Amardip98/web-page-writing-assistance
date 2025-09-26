@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grammar Checker - Personal Writing Assistant</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <i class="fas fa-pen-fancy"></i>
+                    <span>WriteAssist</span>
+                </div>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="index.html" class="nav-link">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="editor.html" class="nav-link">Editor</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="grammar-checker.html" class="nav-link active">Grammar Check</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="templates.html" class="nav-link">Templates</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="analytics.html" class="nav-link">Analytics</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="about.html" class="nav-link">About</a>
+                    </li>
+                </ul>
+                <div class="hamburger">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="grammar-main">
+        <div class="container">
+            <div class="page-header">
+                <h1>Grammar & Spell Checker</h1>
+                <p>Improve your writing with advanced grammar and spell checking</p>
+            </div>
+
+            <div class="grammar-container">
+                <div class="grammar-input-section">
+                    <div class="input-header">
+                        <h2>Enter Your Text</h2>
+                        <div class="input-controls">
+                            <label class="toggle" title="Uses LanguageTool's public API">
+                                <input type="checkbox" id="useOnlineCheck">
+                                <span>Use Online Check</span>
+                            </label>
+                            <button class="btn btn-secondary" id="clearText">Clear</button>
+                            <button class="btn btn-secondary" id="pasteText">Paste</button>
+                            <button class="btn btn-primary" id="checkGrammar">Check Grammar</button>
+                        </div>
+                    </div>
+                    <textarea id="grammarInput" class="grammar-textarea" placeholder="Paste or type your text here to check for grammar and spelling errors..."></textarea>
+                    <div class="input-stats">
+                        <span>Words: <span id="inputWordCount">0</span></span>
+                        <span>Characters: <span id="inputCharCount">0</span></span>
+                        <span id="onlineStatus" style="margin-left:auto;color:#6b7280"></span>
+                    </div>
+                </div>
+
+                <div class="grammar-results-section">
+                    <div class="results-header">
+                        <h2>Results</h2>
+                        <div class="results-summary" id="resultsSummary">
+                            <span class="summary-item">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <span id="errorCount">0</span> errors found
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="results-content" id="resultsContent">
+                        <div class="no-results">
+                            <i class="fas fa-spell-check"></i>
+                            <p>Enter text above and click "Check Grammar" to see results</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grammar-features">
+                <h2>What We Check</h2>
+                <div class="features-grid">
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-spell-check"></i>
+                        </div>
+                        <h3>Spelling Errors</h3>
+                        <p>Detect and correct misspelled words with intelligent suggestions</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-language"></i>
+                        </div>
+                        <h3>Grammar Issues</h3>
+                        <p>Identify grammatical errors and suggest proper corrections</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-quote-left"></i>
+                        </div>
+                        <h3>Punctuation</h3>
+                        <p>Check for proper punctuation usage and placement</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-text-height"></i>
+                        </div>
+                        <h3>Style & Tone</h3>
+                        <p>Analyze writing style and suggest improvements for clarity</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grammar-tips">
+                <h2>Writing Tips</h2>
+                <div class="tips-container">
+                    <div class="tip-card">
+                        <h3>Use Active Voice</h3>
+                        <p>Active voice makes your writing more direct and engaging. Instead of "The ball was thrown by John," write "John threw the ball."</p>
+                    </div>
+                    <div class="tip-card">
+                        <h3>Vary Sentence Length</h3>
+                        <p>Mix short and long sentences to create rhythm and maintain reader interest throughout your writing.</p>
+                    </div>
+                    <div class="tip-card">
+                        <h3>Eliminate Redundancy</h3>
+                        <p>Remove unnecessary words and phrases that don't add value to your message. Be concise and clear.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <i class="fas fa-pen-fancy"></i>
+                        <span>WriteAssist</span>
+                    </div>
+                    <p>Your personal writing companion for better, faster, and more confident writing.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="editor.html">Editor</a></li>
+                        <li><a href="grammar-checker.html">Grammar Check</a></li>
+                        <li><a href="templates.html">Templates</a></li>
+                        <li><a href="analytics.html">Analytics</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="about.html">About</a></li>
+                        <li><a href="#help">Help Center</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                        <li><a href="#privacy">Privacy Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 WriteAssist. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script src="js/universal-grammar.js"></script>
+    <script src="js/enhanced-grammar.js"></script>
+    <script src="js/grammar-checker.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{
+  "sampleDocuments": [
+    {
+      "id": "sample_1",
+      "title": "Welcome to WriteAssist",
+      "content": "Welcome to your Personal Writing Assistant! This is a sample document to help you get started.\n\nWriteAssist provides powerful tools to enhance your writing:\n\n• Smart Editor with real-time suggestions\n• Advanced grammar and spell checking\n• Professional writing templates\n• Analytics to track your progress\n\nStart by exploring the different features available in the navigation menu. Happy writing!",
+      "category": "personal",
+      "wordCount": 67,
+      "createdAt": "2024-01-15T10:00:00Z",
+      "lastModified": "2024-01-15T10:00:00Z"
+    },
+    {
+      "id": "sample_2",
+      "title": "Essay Writing Tips",
+      "content": "# Essay Writing Tips\n\n## Introduction\nWriting a compelling essay requires careful planning and execution. Here are some essential tips to improve your essay writing skills.\n\n## Structure Your Essay\n1. **Introduction**: Hook the reader and present your thesis\n2. **Body Paragraphs**: Support your thesis with evidence\n3. **Conclusion**: Summarize and leave a lasting impression\n\n## Writing Tips\n- Use active voice whenever possible\n- Vary your sentence structure\n- Support claims with specific examples\n- Edit and revise multiple times\n\n## Conclusion\nGreat essays are not written, they are rewritten. Take time to revise and polish your work.",
+      "category": "academic",
+      "wordCount": 124,
+      "createdAt": "2024-01-10T14:30:00Z",
+      "lastModified": "2024-01-12T09:15:00Z"
+    }
+  ],
+  "writingTips": [
+    "Use active voice to make your writing more engaging",
+    "Vary your sentence length to create rhythm",
+    "Show, don't tell - use specific examples",
+    "Read your work aloud to catch errors",
+    "Take breaks between writing and editing"
+  ],
+  "grammarRules": [
+    {
+      "rule": "Subject-Verb Agreement",
+      "description": "The subject and verb must agree in number",
+      "example": "The cat runs (not run) quickly."
+    },
+    {
+      "rule": "Comma Usage",
+      "description": "Use commas to separate items in a series",
+      "example": "I bought apples, oranges, and bananas."
+    },
+    {
+      "rule": "Apostrophe Usage",
+      "description": "Use apostrophes for possession and contractions",
+      "example": "It's John's book (contraction + possession)."
+    }
+  ]
+}

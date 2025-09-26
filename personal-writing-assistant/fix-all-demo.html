@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fix All Demo - Grammar Checker</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .demo-container {
+            max-width: 1200px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .demo-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .demo-header h1 {
+            color: #6366f1;
+            margin-bottom: 10px;
+        }
+        .demo-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        .demo-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .demo-section h2 {
+            color: #1f2937;
+            margin-bottom: 15px;
+        }
+        .text-area {
+            width: 100%;
+            min-height: 200px;
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+            line-height: 1.6;
+            resize: vertical;
+        }
+        .error-text {
+            background: #fef2f2;
+            border-color: #fecaca;
+        }
+        .corrected-text {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+        .button-group {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        .demo-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-check {
+            background: #6366f1;
+            color: white;
+        }
+        .btn-check:hover {
+            background: #4f46e5;
+        }
+        .btn-fix-all {
+            background: #10b981;
+            color: white;
+        }
+        .btn-fix-all:hover {
+            background: #059669;
+        }
+        .btn-reset {
+            background: #ef4444;
+            color: white;
+        }
+        .btn-reset:hover {
+            background: #dc2626;
+        }
+        .stats-bar {
+            background: #f3f4f6;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: flex;
+            justify-content: space-around;
+        }
+        .stat {
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #6366f1;
+        }
+        .stat-label {
+            color: #6b7280;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <div class="demo-header">
+            <h1>🔧 Grammar Checker - Fix All Demo</h1>
+            <p>Test the new "Fix All" button that corrects all errors at once!</p>
+        </div>
+
+        <div class="demo-grid">
+            <div class="demo-section">
+                <h2>📝 Original Text (with errors)</h2>
+                <textarea id="originalText" class="text-area error-text">Yesterday I goes to the store but they wasn't having none of the apples I want. The cashier say me that the shipement don't arrive yet. I seen a dog outside who bark loud at peoples walking by. Then I buyed some chips and a soda and leaved quickly cause it were getting cold. It don't make no sense how weather change so fast.</textarea>
+                
+                <div class="button-group">
+                    <button class="demo-btn btn-check" onclick="checkText()">
+                        <i class="fas fa-search"></i> Check Grammar
+                    </button>
+                    <button class="demo-btn btn-fix-all" onclick="fixAll()" id="fixAllButton" style="display: none;">
+                        <i class="fas fa-magic"></i> Fix All Errors
+                    </button>
+                    <button class="demo-btn btn-reset" onclick="resetText()">
+                        <i class="fas fa-undo"></i> Reset Text
+                    </button>
+                </div>
+
+                <div class="stats-bar" id="statsBar" style="display: none;">
+                    <div class="stat">
+                        <div class="stat-value" id="totalErrors">0</div>
+                        <div class="stat-label">Total Errors</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="spellingErrors">0</div>
+                        <div class="stat-label">Spelling</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="grammarErrors">0</div>
+                        <div class="stat-label">Grammar</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="demo-section">
+                <h2>✅ Corrected Text</h2>
+                <textarea id="correctedText" class="text-area corrected-text" readonly>Click "Check Grammar" then "Fix All Errors" to see the corrected text here...</textarea>
+                
+                <div style="margin-top: 20px; padding: 15px; background: #eff6ff; border-radius: 8px;">
+                    <h3 style="color: #1e40af; margin-bottom: 10px;">How it works:</h3>
+                    <ol style="color: #4b5563; line-height: 1.8;">
+                        <li>Click "Check Grammar" to detect all errors</li>
+                        <li>Click "Fix All Errors" to correct everything at once</li>
+                        <li>The corrected text appears automatically</li>
+                        <li>Use "Reset Text" to try again</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const originalSample = `Yesterday I goes to the store but they wasn't having none of the apples I want. The cashier say me that the shipement don't arrive yet. I seen a dog outside who bark loud at peoples walking by. Then I buyed some chips and a soda and leaved quickly cause it were getting cold. It don't make no sense how weather change so fast.`;
+        
+        let detectedErrors = [];
+
+        function checkText() {
+            const text = document.getElementById('originalText').value;
+            
+            // Simulate error detection
+            const patterns = [
+                { pattern: /\bI\s+goes\b/gi, suggestion: 'I went', type: 'grammar' },
+                { pattern: /\bthey\s+wasn't\b/gi, suggestion: "they weren't", type: 'grammar' },
+                { pattern: /\bwasn't\s+having\s+none\b/gi, suggestion: "weren't having any", type: 'grammar' },
+                { pattern: /\bI\s+want\b/gi, suggestion: 'I wanted', type: 'grammar' },
+                { pattern: /\bcashier\s+say\s+me\b/gi, suggestion: 'cashier told me', type: 'grammar' },
+                { pattern: /\bshipement\b/gi, suggestion: 'shipment', type: 'spelling' },
+                { pattern: /\bdon't\s+arrive\s+yet\b/gi, suggestion: "hadn't arrived yet", type: 'grammar' },
+                { pattern: /\bI\s+seen\b/gi, suggestion: 'I saw', type: 'grammar' },
+                { pattern: /\bwho\s+bark\s+loud\b/gi, suggestion: 'that barked loudly', type: 'grammar' },
+                { pattern: /\bat\s+peoples\b/gi, suggestion: 'at people', type: 'spelling' },
+                { pattern: /\bbuyed\b/gi, suggestion: 'bought', type: 'spelling' },
+                { pattern: /\bleaved\b/gi, suggestion: 'left', type: 'spelling' },
+                { pattern: /\bcause\b/gi, suggestion: 'because', type: 'grammar' },
+                { pattern: /\bit\s+were\b/gi, suggestion: 'it was', type: 'grammar' },
+                { pattern: /\bIt\s+don't\b/gi, suggestion: "It doesn't", type: 'grammar' },
+                { pattern: /\bmake\s+no\s+sense\b/gi, suggestion: 'make any sense', type: 'grammar' },
+                { pattern: /\bhow\s+weather\s+change\b/gi, suggestion: 'how the weather changes', type: 'grammar' }
+            ];
+
+            detectedErrors = [];
+            patterns.forEach(p => {
+                let match;
+                while ((match = p.pattern.exec(text)) !== null) {
+                    detectedErrors.push({
+                        start: match.index,
+                        end: match.index + match[0].length,
+                        original: match[0],
+                        suggestion: p.suggestion,
+                        type: p.type
+                    });
+                }
+            });
+
+            // Sort by position
+            detectedErrors.sort((a, b) => a.start - b.start);
+
+            // Update stats
+            const spelling = detectedErrors.filter(e => e.type === 'spelling').length;
+            const grammar = detectedErrors.filter(e => e.type === 'grammar').length;
+            
+            document.getElementById('totalErrors').textContent = detectedErrors.length;
+            document.getElementById('spellingErrors').textContent = spelling;
+            document.getElementById('grammarErrors').textContent = grammar;
+            document.getElementById('statsBar').style.display = 'flex';
+            document.getElementById('fixAllButton').style.display = 'inline-flex';
+            
+            if (detectedErrors.length > 0) {
+                document.getElementById('correctedText').value = `${detectedErrors.length} errors found! Click "Fix All Errors" to correct them all at once.`;
+            } else {
+                document.getElementById('correctedText').value = 'No errors found! Your text is perfect.';
+            }
+        }
+
+        function fixAll() {
+            if (detectedErrors.length === 0) {
+                alert('Please check the text first!');
+                return;
+            }
+
+            let correctedText = document.getElementById('originalText').value;
+            
+            // Apply fixes from end to beginning to maintain positions
+            const sortedErrors = [...detectedErrors].sort((a, b) => b.start - a.start);
+            
+            sortedErrors.forEach(error => {
+                correctedText = correctedText.substring(0, error.start) + 
+                               error.suggestion + 
+                               correctedText.substring(error.end);
+            });
+            
+            document.getElementById('correctedText').value = correctedText;
+            document.getElementById('originalText').value = correctedText;
+            
+            // Reset stats
+            document.getElementById('totalErrors').textContent = '0';
+            document.getElementById('spellingErrors').textContent = '0';
+            document.getElementById('grammarErrors').textContent = '0';
+            document.getElementById('fixAllButton').style.display = 'none';
+            
+            detectedErrors = [];
+        }
+
+        function resetText() {
+            document.getElementById('originalText').value = originalSample;
+            document.getElementById('correctedText').value = 'Click "Check Grammar" then "Fix All Errors" to see the corrected text here...';
+            document.getElementById('statsBar').style.display = 'none';
+            document.getElementById('fixAllButton').style.display = 'none';
+            detectedErrors = [];
+        }
+    </script>
+</body>
+</html>
